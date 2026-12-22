@@ -109,7 +109,7 @@ const BASEMAP_STYLES = {
 // ==========================================
 // 3. Konfigurasi State & Variabel Global
 // ==========================================
-// Data awal default: Kecamatan Sukasari
+// Data awal default: Kecamatan Sukasari dari Supabase Storage
 const DEFAULT_LOCAL_PMTILES = './sample-data/kec-sukasari.pmtiles';
 const SAMPLE_PROTOMAPS_URL = 'https://r2-public.protomaps.com/protomaps_sample_nz.pmtiles';
 const SUPABASE_PROJECT_URL = 'https://odppzfwkmfbfprlroozf.supabase.co';
@@ -197,9 +197,9 @@ function initMap() {
       pmtilesUrlInput.value = queryUrl;
       loadPMTilesFromUrl(queryUrl);
     } else {
-      // Default: Muat data kec-sukasari.pmtiles
-      pmtilesUrlInput.value = DEFAULT_LOCAL_PMTILES;
-      loadPMTilesFromUrl(DEFAULT_LOCAL_PMTILES);
+      // Default: Muat data kec-sukasari.pmtiles dari Supabase
+      pmtilesUrlInput.value = SUPABASE_PMTILES_URL;
+      loadPMTilesFromUrl(SUPABASE_PMTILES_URL);
     }
   });
 
