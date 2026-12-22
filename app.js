@@ -1,7 +1,7 @@
 /**
  * MVT Vector Tile Server & Viewer Client
  * Powered by MapLibre GL JS + Protomaps PMTiles
- * Kompatibel dengan GitHub Pages, Cloudflare R2, dan File Lokal
+ * Kompatibel dengan GitHub Pages, server Node, dan File Lokal
  */
 
 // ==========================================
@@ -112,6 +112,9 @@ const BASEMAP_STYLES = {
 // Data awal default: Kecamatan Sukasari
 const DEFAULT_LOCAL_PMTILES = './sample-data/kec-sukasari.pmtiles';
 const SAMPLE_PROTOMAPS_URL = 'https://r2-public.protomaps.com/protomaps_sample_nz.pmtiles';
+const SUPABASE_PROJECT_URL = 'https://odppzfwkmfbfprlroozf.supabase.co';
+const SUPABASE_PMTILES_BUCKET = 'pmtiles';
+const SUPABASE_PMTILES_URL = `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${SUPABASE_PMTILES_BUCKET}/kec-sukasari.pmtiles`;
 
 let currentStyle = 'osm';
 let currentPmtilesInstance = null;
@@ -126,6 +129,7 @@ const btnLoadUrl = document.getElementById('btnLoadUrl');
 const presetSukasari = document.getElementById('presetSukasari');
 const presetBandung = document.getElementById('presetBandung');
 const presetSample = document.getElementById('presetSample');
+const presetSupabase = document.getElementById('presetSupabase');
 const btnBrowseFile = document.getElementById('btnBrowseFile');
 const pmtilesFileInput = document.getElementById('pmtilesFileInput');
 
@@ -216,7 +220,7 @@ function showLocalFileBanner() {
 }
 
 // ==========================================
-// 5. Muat Data PMTiles dari URL (GitHub Pages / R2)
+// 5. Muat Data PMTiles dari URL (GitHub Pages / server publik)
 // ==========================================
 async function loadPMTilesFromUrl(rawUrl) {
   if (!rawUrl || rawUrl.trim() === '') {
@@ -281,7 +285,7 @@ async function loadPMTilesFromUrl(rawUrl) {
 
     let errorMsg = `Gagal memuat PMTiles: ${err.message}.\n\n`;
     if (err.message && err.message.toLowerCase().includes('cors')) {
-      errorMsg += 'PENYEBAB: Terhalang CORS!\nJika menggunakan Cloudflare R2, pastikan aturan CORS sudah terpasang sesuai cors-r2.json.';
+      errorMsg += 'PENYEBAB: Terhalang CORS!\nPastikan server host mengizinkan GET/HEAD dan header Range dengan Access-Control-Allow-*.';
     } else if (err.message && (err.message.includes('404') || err.message.includes('Not Found'))) {
       errorMsg += 'PENYEBAB: File tidak ditemukan di server (404)!\nPastikan Anda sudah menjalankan "git push" agar file pmtiles ter-upload ke repositori GitHub Pages.';
     } else {
@@ -652,6 +656,14 @@ if (presetSample) {
   presetSample.addEventListener('click', () => {
     pmtilesUrlInput.value = SAMPLE_PROTOMAPS_URL;
     loadPMTilesFromUrl(SAMPLE_PROTOMAPS_URL);
+  });
+}
+
+// Pilihan Cepat: File PMTiles dari Supabase Storage
+if (presetSupabase) {
+  presetSupabase.addEventListener('click', () => {
+    pmtilesUrlInput.value = SUPABASE_PMTILES_URL;
+    loadPMTilesFromUrl(SUPABASE_PMTILES_URL);
   });
 }
 

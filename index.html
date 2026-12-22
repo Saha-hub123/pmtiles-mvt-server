@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVT Vector Tile Server & Viewer | Cloudflare R2 + PMTiles</title>
+  <title>MVT Vector Tile Server &amp; Viewer | PMTiles Gratis</title>
 
   <!-- MapLibre GL CSS -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
@@ -27,7 +27,7 @@
     <div class="panel-header">
       <div class="brand">
         <i class="fa-solid fa-layer-group text-primary"></i>
-        <h2>PMTiles + R2 Server</h2>
+        <h2>PMTiles MVT Server</h2>
       </div>
       <button id="togglePanelBtn" title="Sembunyikan / Buka Panel" aria-label="Toggle Panel">
         <i class="fa-solid fa-chevron-left"></i>
@@ -52,7 +52,7 @@
           </button>
         </div>
         <p class="help-text">
-          Bisa berupa URL R2 publik atau file di GitHub Pages (misal: <code>./sample-data/kec-sukasari.pmtiles</code>).
+          Bisa berupa URL publik, server Node, atau file di GitHub Pages (misal: <code>./sample-data/kec-sukasari.pmtiles</code>).
         </p>
 
         <!-- Presets / Quick Load -->
@@ -60,6 +60,7 @@
           <span>Pilihan Cepat:</span>
           <button class="badge-btn active-preset" id="presetSukasari">📍 Kec. Sukasari (Default)</button>
           <button class="badge-btn" id="presetBandung">📍 Rute Ojek</button>
+          <button class="badge-btn" id="presetSupabase">🗄️ Supabase Storage</button>
           <button class="badge-btn" id="presetSample">Sample Protomaps</button>
         </div>
 
@@ -148,9 +149,9 @@
           <i class="fa-solid fa-lightbulb"></i> Cara Kerja Arsitektur Ini
         </div>
         <ol class="guide-steps">
-          <li><strong>Cloudflare R2:</strong> Menyimpan file <code>.pmtiles</code> dengan gratis egress bandwidth ($0 transfer).</li>
-          <li><strong>GitHub Pages:</strong> Menyajikan web frontend ini (HTML/JS) secara statis.</li>
-          <li><strong>PMTiles Protocol:</strong> Browser melakukan <em>HTTP Range Request</em> langsung ke R2 hanya mengambil byte tile yang terlihat di viewport.</li>
+          <li><strong>GitHub Pages:</strong> Menyajikan web dan file <code>.pmtiles</code> tanpa biaya server.</li>
+          <li><strong>Server Node:</strong> Menyediakan <code>TileJSON</code> dan endpoint XYZ/PBF untuk QGIS atau GIS lain.</li>
+          <li><strong>PMTiles Protocol:</strong> Browser atau aplikasi hanya mengambil byte tile yang benar-benar dibutuhkan.</li>
         </ol>
       </section>
     </div>
@@ -177,7 +178,7 @@
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="loading-overlay hidden">
     <div class="spinner"></div>
-    <p id="loadingText">Menghubungi Cloudflare R2...</p>
+    <p id="loadingText">Menghubungi server PMTiles...</p>
   </div>
 
   <!-- Library Scripts -->
