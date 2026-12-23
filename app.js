@@ -111,10 +111,11 @@ const BASEMAP_STYLES = {
 // ==========================================
 // Data awal default: Kecamatan Sukasari dari Supabase Storage
 const DEFAULT_LOCAL_PMTILES = './sample-data/kec-sukasari.pmtiles';
-const SAMPLE_PROTOMAPS_URL = 'https://r2-public.protomaps.com/protomaps_sample_nz.pmtiles';
 const SUPABASE_PROJECT_URL = 'https://odppzfwkmfbfprlroozf.supabase.co';
 const SUPABASE_PMTILES_BUCKET = 'pmtiles';
 const SUPABASE_PMTILES_URL = `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${SUPABASE_PMTILES_BUCKET}/kec-sukasari.pmtiles`;
+const SUPABASE_RUTE_BANDUNG_URL = `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${SUPABASE_PMTILES_BUCKET}/rute_bandung.pmtiles`;
+const SUPABASE_LOKASI_SAYA_URL = `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${SUPABASE_PMTILES_BUCKET}/lokasi_saya.pmtiles`;
 
 let currentStyle = 'osm';
 let currentPmtilesInstance = null;
@@ -128,8 +129,8 @@ const pmtilesUrlInput = document.getElementById('pmtilesUrl');
 const btnLoadUrl = document.getElementById('btnLoadUrl');
 const presetSukasari = document.getElementById('presetSukasari');
 const presetBandung = document.getElementById('presetBandung');
-const presetSample = document.getElementById('presetSample');
 const presetSupabase = document.getElementById('presetSupabase');
+const presetLokasiSaya = document.getElementById('presetLokasiSaya');
 const btnBrowseFile = document.getElementById('btnBrowseFile');
 const pmtilesFileInput = document.getElementById('pmtilesFileInput');
 
@@ -372,7 +373,7 @@ function displayMetadata(header, metadata) {
 // 6. Rendering Layer MVT di Peta
 // ==========================================
 function renderMvtLayers(sourceKey, header, vectorLayerNames) {
-  const sourceId = 'r2-pmtiles-source';
+  const sourceId = 'pmtiles-source';
 
   // Hapus layer lama jika sudah ada
   removeExistingMvtLayers();
@@ -483,7 +484,7 @@ function removeExistingMvtLayers() {
   });
   currentLayers = [];
 
-  const sourceId = 'r2-pmtiles-source';
+  const sourceId = 'pmtiles-source';
   if (map.getSource(sourceId)) {
     map.removeSource(sourceId);
   }
@@ -643,19 +644,11 @@ if (presetSukasari) {
   });
 }
 
-// Pilihan Cepat: Rute Bandung
+// Pilihan Cepat: Rute Bandung dari Supabase Storage
 if (presetBandung) {
   presetBandung.addEventListener('click', () => {
-    pmtilesUrlInput.value = './sample-data/rute_bandung.pmtiles';
-    loadPMTilesFromUrl('./sample-data/rute_bandung.pmtiles');
-  });
-}
-
-// Pilihan Cepat: Sample Protomaps Selandia Baru
-if (presetSample) {
-  presetSample.addEventListener('click', () => {
-    pmtilesUrlInput.value = SAMPLE_PROTOMAPS_URL;
-    loadPMTilesFromUrl(SAMPLE_PROTOMAPS_URL);
+    pmtilesUrlInput.value = SUPABASE_RUTE_BANDUNG_URL;
+    loadPMTilesFromUrl(SUPABASE_RUTE_BANDUNG_URL);
   });
 }
 
@@ -664,6 +657,14 @@ if (presetSupabase) {
   presetSupabase.addEventListener('click', () => {
     pmtilesUrlInput.value = SUPABASE_PMTILES_URL;
     loadPMTilesFromUrl(SUPABASE_PMTILES_URL);
+  });
+}
+
+// Pilihan Cepat: Lokasi pengguna dari Supabase Storage
+if (presetLokasiSaya) {
+  presetLokasiSaya.addEventListener('click', () => {
+    pmtilesUrlInput.value = SUPABASE_LOKASI_SAYA_URL;
+    loadPMTilesFromUrl(SUPABASE_LOKASI_SAYA_URL);
   });
 }
 

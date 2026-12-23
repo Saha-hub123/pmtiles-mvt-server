@@ -1,99 +1,146 @@
 # PMTiles MVT Server
 
-Proyek ini menyajikan file PMTiles sebagai peta web MVT dan juga menyediakan endpoint server yang dapat dipakai oleh QGIS, Leaflet, MapLibre, atau ArcGIS.
+Viewer Web GIS untuk menampilkan arsip PMTiles menggunakan MapLibre GL JS dan protokol PMTiles. Data default dimuat langsung dari Supabase Storage, sehingga GitHub Pages hanya perlu menyajikan frontend statis.
 
-## Alternatif gratis yang direkomendasikan
+## Arsitektur yang digunakan
 
-### 1. GitHub Pages (paling sederhana)
+```text
+Browser / GitHub Pages
+        |
+        | HTTP Range Request
+        v
+Supabase Storage
+Bucket public: pmtiles
+        |
+        v
+File .pmtiles
+```
 
-GitHub Pages cocok untuk viewer browser. File `.pmtiles` disimpan di `sample-data/` dan browser mengambil byte yang dibutuhkan melalui HTTP Range Request.
+- **GitHub Pages:** menyajikan HTML, CSS, dan JavaScript viewer.
+- **Supabase Storage:** menyimpan arsip PMTiles dan melayani URL publik.
+- **MapLibre GL JS:** menampilkan basemap dan layer vektor.
+- **Pustaka PMTiles:** membaca header dan byte tile melalui HTTP Range Request.
+- **Server Node.js:** opsional untuk endpoint TileJSON dan tile XYZ/PBF saat dijalankan secara lokal atau pada layanan Node.
 
-- Gratis untuk repository publik.
-- Tidak perlu database, bucket berbayar, atau VPS.
-- Mendukung project/public GIS.
-- Tidak mengubah file menjadi endpoint XYZ; gunakan URL PMTiles langsung di viewer.
+Project Supabase yang digunakan:
 
-Deploy sudah tersedia lewat `.github/workflows/deploy.yml`.
+```text
+Project: pmtiles-mvt
+Project ID: odppzfwkmfbfprlroozf
+Region: Singapore
+Bucket: pmtiles
+URL: https://odppzfwkmfbfprlroozf.supabase.co
+```
 
-### 2. Server Node gratis (QGIS/XYZ/TileJSON)
+## Struktur proyek
 
-`server.js` menyediakan:
+```text
+pmtiles-mvt-server/
+├── index.html
+├── style.css
+├── app.js
+├── server.js
+├── serve.py
+├── package.json
+├── package-lock.json
+├── README.md
+├── sample-data/
+│   ├── kec-sukasari.pmtiles
+│   ├── rute_bandung.pmtiles
+│   ├── lokasi_saya.pmtiles
+│   ├── sample_rute.geojson
+│   └── Kecamatan-Sukasari-KEL_DESA.geojson
+└── .github/workflows/
+    ├── deploy.yml
+    └── convert-pmtiles.yml
+```
 
-- Viewer statis di `/`.
-- HTTP Range untuk file `.pmtiles`.
-- TileJSON di `/kec-sukasari.json`.
-- Tile XYZ/PBF di `/kec-sukasari/{z}/{x}/{y}.mvt`.
-- CORS untuk browser.
+### File utama
 
-Jalankan lokal:
+- `index.html` berisi layout viewer, panel kontrol, dan pustaka MapLibre/PMTiles.
+- `style.css` mengatur tampilan halaman dan panel.
+- `app.js` berisi konfigurasi Supabase, pemuatan PMTiles, pilihan preset, styling layer, dan pemeriksaan fitur.
+- `server.js` menyediakan frontend dan endpoint TileJSON/XYZ untuk server Node.js lokal.
+- `serve.py` menyediakan server Python lokal yang mendukung HTTP Range.
+- `sample-data/` berisi arsip PMTiles dan sumber GeoJSON.
+- `deploy.yml` menerbitkan situs statis ke GitHub Pages.
+- `convert-pmtiles.yml` mengonversi GeoJSON menjadi PMTiles melalui Tippecanoe.
+
+## Arsip di Supabase
+
+Bucket publik `pmtiles` berisi tiga arsip:
+
+```text
+kec-sukasari.pmtiles
+rute_bandung.pmtiles
+lokasi_saya.pmtiles
+```
+
+URL publiknya menggunakan pola berikut:
+
+```text
+https://odppzfwkmfbfprlroozf.supabase.co/storage/v1/object/public/pmtiles/NAMA_FILE.pmtiles
+```
+
+Saat halaman pertama kali dibuka, `app.js` memuat `kec-sukasari.pmtiles` dari URL Supabase tersebut. Tombol preset dapat digunakan untuk memuat:
+
+- Kecamatan Sukasari dari Supabase.
+- Rute Bandung dari Supabase.
+- Lokasi Saya dari Supabase.
+- Kecamatan Sukasari dari file lokal yang tersedia di `sample-data/`.
+
+## Fitur viewer
+
+- Memuat arsip PMTiles dari URL Supabase atau URL publik lain.
+- Memilih file `.pmtiles` langsung dari komputer.
+- Menampilkan metadata zoom, batas wilayah, tipe, dan nama layer.
+- Membuat layer fill, line, dan circle berdasarkan layer sumber MVT.
+- Menampilkan atribut fitur yang diklik.
+- Mengubah warna utama, opasitas fill, dan lebar garis.
+- Berpindah antara basemap OSM, Jalan, Terang, dan Satelit.
+- Melakukan zoom ke batas arsip PMTiles.
+
+## Menjalankan secara lokal
+
+### Server Node.js
+
+Persyaratan Node.js 18 atau lebih baru.
 
 ```powershell
 npm install
 npm start
 ```
 
-Server tersedia di `http://localhost:8000`.
+Buka `http://localhost:8000`.
 
-Contoh:
-
-```text
-http://localhost:8000/kec-sukasari.json
-http://localhost:8000/kec-sukasari/12/3273/2167.mvt
-```
-
-Server ini dapat deploy ke platform Node gratis dengan web service, misalnya Render Free atau Railway trial. Kuota dan kebijakan spin-down dapat berubah, jadi versi GitHub Pages adalah pilihan paling stabil untuk hosting gratis jangka panjang.
-
-### 3. Supabase Storage
-
-Project Supabase yang dibuat untuk proyek ini:
-
-- Project: `pmtiles-mvt`
-- Project ID: `odppzfwkmfbfprlroozf`
-- Region: Singapore (`ap-southeast-1`)
-- URL: `https://odppzfwkmfbfprlroozf.supabase.co`
-- Bucket publik: `pmtiles`
-
-URL publik PMTiles:
+Server menyediakan:
 
 ```text
-https://odppzfwkmfbfprlroozf.supabase.co/storage/v1/object/public/pmtiles/kec-sukasari.pmtiles
-https://odppzfwkmfbfprlroozf.supabase.co/storage/v1/object/public/pmtiles/rute_bandung.pmtiles
-https://odppzfwkmfbfprlroozf.supabase.co/storage/v1/object/public/pmtiles/lokasi_saya.pmtiles
+http://localhost:8000/nama-arsip.json
+http://localhost:8000/nama-arsip/{z}/{x}/{y}.mvt
+http://localhost:8000/nama-arsip/{z}/{x}/{y}.pbf
 ```
 
-#### Aksi manual yang diperlukan
+Nama arsip diambil dari file PMTiles di `sample-data/`.
 
-1. Buka [Supabase Dashboard](https://supabase.com/dashboard/project/odppzfwkmfbfprlroozf/storage/buckets).
-2. Pilih bucket `pmtiles`.
-3. Upload ketiga file dari folder `sample-data/`:
-   - `kec-sukasari.pmtiles`
-   - `rute_bandung.pmtiles`
-   - `lokasi_saya.pmtiles`
-4. Pastikan bucket bertanda `Public`.
-5. Buka situs viewer dan klik tombol **Supabase Storage**.
+### Server Python
 
-Supabase Storage tidak memerlukan publishable key pada frontend untuk mendownload dari bucket publik. Jangan menaruh `service_role` key atau secret database di repository atau JavaScript frontend.
-
-### 4. GitHub Releases
-
-GitHub Releases dapat menyimpan file PMTiles yang terlalu besar untuk repository. Gunakan asset browser download sebagai URL PMTiles. Pastikan server CDN tersebut mendukung `Range` dan CORS untuk browser.
-
-## Menjalankan tanpa Cloudflare R2
-
-Untuk penggunaan viewer, buka situs GitHub Pages atau server Node lalu masukkan salah satu URL:
-
-```text
-./sample-data/kec-sukasari.pmtiles
-./sample-data/rute_bandung.pmtiles
+```powershell
+python serve.py
 ```
 
-Untuk data baru, tambahkan file `.pmtiles` ke `sample-data/` atau ubah `safeArchivePath()` agar menunjuk ke folder penyimpanan data Anda.
+Server Python menyajikan viewer dan mendukung HTTP Range untuk file PMTiles. Server ini tidak menyediakan TileJSON atau endpoint XYZ.
 
-## Konversi GeoJSON menjadi PMTiles
+## Konversi GeoJSON
 
-Workflow `.github/workflows/convert-pmtiles.yml` dapat dijalankan manual dari tab Actions. Hasilnya tersedia sebagai GitHub Actions artifact.
+Konversi dapat dijalankan manual melalui GitHub Actions:
 
-Konversi lokal menggunakan Tippecanoe:
+1. Buka tab **Actions**.
+2. Jalankan workflow **Convert GeoJSON to PMTiles (Tippecanoe)**.
+3. Masukkan path GeoJSON dan nama output.
+4. Unduh arsip PMTiles dari GitHub Actions artifact.
+
+Contoh konversi lokal:
 
 ```powershell
 tippecanoe -zg --projection=EPSG:4326 `
@@ -105,19 +152,14 @@ tippecanoe -zg --projection=EPSG:4326 `
   sample-data/sample_rute.geojson
 ```
 
-## Deploy GitHub Pages
+## GitHub Pages
 
-1. Push repository ke branch `main`.
-2. Buka `Settings > Pages`.
-3. Pilih source `GitHub Actions`.
-4. Workflow akan publikasi situs otomatis.
+Workflow `.github/workflows/deploy.yml` menerbitkan situs saat push ke branch `main` atau `master`, atau saat dijalankan manual.
 
-## Deploy Node
+Pengaturan repository:
 
-Platform Node membutuhkan:
+1. Buka **Settings > Pages**.
+2. Pilih **GitHub Actions** sebagai source.
+3. Pastikan workflow deployment berhasil.
 
-- Build command: `npm install`
-- Start command: `npm start`
-- Environment variable: `PORT=<port yang diberikan platform>`
-
-Untuk deploy permanen, simpan file `.pmtiles` pada filesystem image/repository atau mounting storage. Jangan menyimpan kredensial bucket dalam frontend.
+Setelah deploy, viewer mengambil data langsung dari Supabase Storage. GitHub Pages tidak menjalankan [server.js](server.js) atau [serve.py](serve.py).
